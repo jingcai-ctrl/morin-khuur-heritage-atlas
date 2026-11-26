@@ -92,23 +92,61 @@ $('#play-note').onclick=()=>audio.paused?playNote():audio.pause();$('#previous-n
 const time=n=>Number.isFinite(n)?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'0:00';
 audio.addEventListener('play',()=>{body.classList.add('is-playing');$('#play-note').textContent='暂停试听';});audio.addEventListener('pause',()=>{body.classList.remove('is-playing');$('#play-note').textContent='播放试听';});audio.addEventListener('ended',()=>{$('#audio-status').textContent='试听结束，可选择其他音色。';body.classList.remove('is-playing');$('#play-note').textContent='播放试听';});audio.addEventListener('timeupdate',()=>{$('#note-time').textContent=time(audio.currentTime)+' / '+time(audio.duration);$('#audio-seek').value=Number.isFinite(audio.duration)?audio.currentTime/audio.duration*100:0;});$('#audio-seek').oninput=e=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*Number(e.target.value)/100;};$('#audio-volume').oninput=e=>{audio.volume=Number(e.target.value);$('#ambient-audio').volume=Number(e.target.value);};document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause();});
 const bars=$('.sound-matrix');for(let i=0;i<48;i++){const b=document.createElement('i');b.style.setProperty('--level',(8+Math.sin(i*.7)**2*35)+'px');bars.append(b);}
-// User-supplied NCM files remain untouched. Playable files are attached through the browser, without decoding NCM.
-const bg=$('#ambient-audio'),dock=$('.ambient-dock');let song=0;
-const songs=[{title:'Жингийн цуваа',artist:'蒙古国国立马头琴乐团',url:'audio/jingiin-tsuvaa.mp3',builtIn:true},{title:'欢乐的草原',artist:'马头琴独奏',url:'audio/joyful-steppe.mp3',builtIn:true},{title:'Tatlaga',artist:'马头琴曲',url:'audio/tatlaga.m4a',builtIn:true},{title:'马头琴圆舞曲',artist:'马头琴曲',url:'audio/morin-waltz.mp3',builtIn:true}];
-bg.volume=.28;bg.loop=true;
-function chooseSong(i){bg.pause();song=(i+songs.length)%songs.length;bg.removeAttribute('src');if(songs[song].url)bg.src=songs[song].url;$('#ambient-title').textContent=songs[song].title;$('#ambient-source').hidden=true;document.querySelectorAll('[data-song]').forEach((b,j)=>b.classList.toggle('on',j===song));}
-async function startAmbient(){audio.pause();clearTimeout(autoStop);sound=true;updateSound();dock.hidden=false;if(!songs[song].url){$('#ambient-title').textContent='音色预演 · 待导入音乐';$('#ambient-status').textContent='当前为原站短音色循环，并非两首曲目的录音。请导入可播放音频。';audio.loop=true;if(!audio.getAttribute('src'))setNote(0);audio.volume=.18;try{await audio.play();}catch{}return;}audio.loop=false;bg.src=bg.getAttribute('src')||songs[song].url;try{await bg.play();$('#ambient-status').textContent='正在循环：'+songs[song].artist+' · '+songs[song].title;}catch{$('#ambient-status').textContent='音频无法播放，请更换 MP3 / WAV 或点击重试。';}}
-function addImport(parent,i){const label=document.createElement('label');label.className='track-import';label.append(document.createTextNode('导入《'+songs[i].title+'》'));const input=document.createElement('input');input.type='file';input.accept='.mp3,.flac,.wav,.m4a,.ogg,audio/*';input.dataset.import=i;input.addEventListener('change',()=>{const f=input.files[0];if(!f)return;if(/\.ncm$/i.test(f.name)){label.dataset.state='NCM 无法直接播放，请选 MP3 / FLAC / WAV';return;}if(songs[i].url?.startsWith('blob:'))URL.revokeObjectURL(songs[i].url);songs[i].url=URL.createObjectURL(f);label.dataset.state='已导入：'+f.name;document.querySelector('[data-song="'+i+'"]').querySelector('small').textContent=songs[i].artist+' · 已导入';$('#begin-journey').textContent='听琴入场 →';chooseSong(i);if(journeyStarted)startAmbient();});label.append(input);parent.append(label);}
-songs.forEach((track,i)=>{const b=document.createElement('button');b.dataset.song=i;b.innerHTML='<span>'+track.title+'</span><small>'+track.artist+' · 待导入</small>';b.onclick=()=>{chooseSong(i);startAmbient();};$('#ambient-tracks').append(b);});
+const bg=$('#ambient-audio'),dock=$('.ambient-dock');
+const songs=[
+  {title:'驼队',url:'audio/驼队.mp3'},
+  {title:'欢乐的草原',url:'audio/欢乐的草原.mp3'},
+  {title:'塔塔拉嘎',url:'audio/塔塔拉嘎.m4a'},
+  {title:'马头琴圆舞曲',url:'audio/马头琴圆舞曲.mp3'}
+];
+let song=0;
+bg.volume=.28;
+bg.loop=true;
+
+function chooseSong(index){
+  bg.pause();
+  song=(index+songs.length)%songs.length;
+  bg.src=songs[song].url;
+  $('#ambient-title').textContent=songs[song].title;
+  $('#ambient-source').hidden=true;
+  document.querySelectorAll('[data-song]').forEach((button,i)=>{
+    button.classList.toggle('on',i===song);
+    button.setAttribute('aria-pressed',String(i===song));
+  });
+}
+
+async function startAmbient(){
+  audio.pause();
+  clearTimeout(autoStop);
+  sound=true;
+  updateSound();
+  dock.hidden=false;
+  audio.loop=false;
+  try {
+    await bg.play();
+    $('#ambient-status').textContent='正在播放 '+songs[song].title;
+  } catch {
+    $('#ambient-status').textContent='暂时无法播放，请重试或选择另一首。';
+  }
+}
+
+songs.forEach((track,index)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.dataset.song=index;
+  button.textContent=track.title;
+  button.onclick=()=>{chooseSong(index);startAmbient();};
+  $('#ambient-tracks').append(button);
+});
 function toggleAmbient(){if(!audio.paused){audio.pause();return;}if(bg.paused)startAmbient();else bg.pause();}
 $('#ambient-toggle').onclick=toggleAmbient;$('#ambient-play').onclick=toggleAmbient;$('#ambient-prev').onclick=()=>{chooseSong(song-1);startAmbient();};$('#ambient-next').onclick=()=>{chooseSong(song+1);startAmbient();};$('#ambient-panel').onclick=listen;
 function playbackState(){body.classList.toggle('is-playing',!bg.paused||!audio.paused);$('#ambient-toggle').textContent=(!bg.paused||!audio.paused)?'暂停':'播放';}
 for(const el of [bg,audio]){el.addEventListener('play',playbackState);el.addEventListener('pause',playbackState);}
-bg.addEventListener('error',()=>$('#ambient-status').textContent='此音频无法播放，请导入 MP3、FLAC 或 WAV。');
+bg.addEventListener('error',()=>$('#ambient-status').textContent='暂时无法播放，请重试或选择另一首。');
 $('#replay-intro').addEventListener('click',()=>{bg.pause();dock.hidden=true;});document.addEventListener('visibilitychange',()=>{if(document.hidden)bg.pause();});
 chooseSong(0);
 try{const resume=JSON.parse(sessionStorage.getItem('morin-playback')||'null');const index=songs.findIndex(s=>s.title===resume?.title);if(index>=0){chooseSong(index);bg.addEventListener('loadedmetadata',()=>{if(resume.time<bg.duration)bg.currentTime=resume.time;},{once:true});}}catch{}
-window.addEventListener('pagehide',()=>{if(songs[song].builtIn)try{sessionStorage.setItem('morin-playback',JSON.stringify({title:songs[song].title,time:bg.currentTime}));}catch{}});
+window.addEventListener('pagehide',()=>{try{sessionStorage.setItem('morin-playback',JSON.stringify({title:songs[song].title,time:bg.currentTime}));}catch{}});
 // Returning from the archive opens the musician directly.
 const returning=location.hash==='#explore';
 if(returning){$('.arrival-gate').hidden=true;journeyStarted=true;dock.hidden=false;$('#ambient-toggle').textContent='播放';body.classList.add('hand-received');}else body.classList.add('awaiting-arrival');
