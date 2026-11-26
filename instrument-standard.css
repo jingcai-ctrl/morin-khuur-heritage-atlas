@@ -1,0 +1,34 @@
+.technical-standard {
+  margin: 36px 0 28px;
+  padding: clamp(18px, 3vw, 36px);
+  border: 1px solid var(--line, #a18b6450);
+  background: var(--white, #28231c);
+  scroll-margin-top: 110px;
+}
+.technical-standard header { margin-bottom: 18px; }
+.technical-standard h2 {
+  margin: 3px 0 8px;
+  font: 600 clamp(25px, 3vw, 34px)/1.25 'Songti SC', 'STSong', SimSun, serif;
+}
+.technical-standard p { margin: 10px 0; line-height: 1.7; }
+.technical-standard .standard-number,
+.technical-standard .standard-source { color: var(--gold, var(--accent)); }
+.technical-standard .standard-source { text-decoration: underline; text-underline-offset: .2em; }
+.technical-standard details { border-top: 1px solid var(--line, #a18b6450); padding: 10px 0; }
+.technical-standard summary { cursor: pointer; font-weight: 600; }
+.technical-standard summary small { margin-left: .65rem; color: var(--muted); font-weight: 400; }
+.technical-standard .standard-note { margin-top: 12px; color: var(--muted); font-size: .88rem; }
+.technical-standard .standard-table { overflow-x: auto; padding-top: 6px; }
+.technical-standard table { width: 100%; min-width: 470px; border-collapse: collapse; text-align: left; }
+.technical-standard caption { padding: 5px 0 8px; color: var(--muted); text-align: left; }
+.technical-standard th,
+.technical-standard td { border: 1px solid var(--line, #a18b6460); padding: .55em .65em; }
+.technical-standard thead th { background: var(--soft, #30291f); }
+.technical-standard tbody th { font-weight: 500; }
+.technical-standard td { font-variant-numeric: tabular-nums; }
+.technical-standard .standard-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 7px 14px;
+}
+.technical-standard dd { margin: 0; }

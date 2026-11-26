@@ -1,0 +1,112 @@
+.instrument-annotation-trigger,
+.instrument-annotation button {
+  border: 1px solid #a18b6470;
+  border-radius: 4px;
+  padding: .55rem .85rem;
+  background: #332a1f;
+  color: #f0dbc1;
+  font: inherit;
+  cursor: pointer;
+}
+.instrument-annotation-trigger { display: block; margin-top: 1.25rem; }
+.instrument-annotation {
+  box-sizing: border-box;
+  width: min(940px, calc(100% - 36px));
+  max-width: none;
+  max-height: calc(100dvh - 44px);
+  padding: 0;
+  margin: auto;
+  overflow: auto;
+  background: #28231c;
+  color: #eee5d5;
+  border: 1px solid #a18b6480;
+  border-radius: 10px;
+  box-shadow: 0 20px 90px #100a07a6;
+  color-scheme: dark;
+  overscroll-behavior: contain;
+}
+.instrument-annotation::backdrop { background: #14100bd6; }
+.instrument-annotation .annotation-heading {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.05rem clamp(14px, 3vw, 28px);
+  background: #28231c;
+  border-bottom: 1px solid #a18b6470;
+}
+.instrument-annotation h2,
+.instrument-annotation h3,
+.instrument-annotation p,
+.instrument-annotation figure { margin: 0; }
+.instrument-annotation h2 {
+  color: inherit;
+  font: 600 clamp(22px, 3vw, 30px)/1.25 "Songti SC", "STSong", SimSun, serif;
+}
+.instrument-annotation .annotation-heading p { color: #d7b87d; font-size: .85rem; }
+.instrument-annotation .annotation-heading button { font-size: 1.3rem; line-height: 1; }
+.instrument-annotation .annotation-body {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.2fr);
+  gap: clamp(18px, 3vw, 32px);
+  padding: clamp(14px, 3vw, 28px);
+  align-items: start;
+}
+.instrument-annotation figure img {
+  display: block;
+  width: 100%;
+  height: clamp(230px, 47vh, 460px);
+  object-fit: contain;
+  background: #1b1813;
+  border: 1px solid #a18b6440;
+}
+.instrument-annotation figcaption,
+.instrument-annotation .annotation-local { color: #c0b29b; font-size: .83rem; margin-top: .45rem; }
+.instrument-annotation .annotation-intro,
+.instrument-annotation .annotation-method { font-size: .92rem; line-height: 1.65; }
+.instrument-annotation .annotation-types { display: flex; gap: .4rem; margin: .85rem 0 .6rem; }
+.instrument-annotation .annotation-types button { flex: 1; }
+.instrument-annotation .annotation-types button[aria-pressed="true"],
+.instrument-annotation .annotation-save { background: #d7b87d; color: #201b13; }
+.instrument-annotation .annotation-method {
+  min-height: 3.2em;
+  color: #d4c6b1;
+  border-left: 2px solid #d7b87d;
+  padding-left: .7rem;
+}
+.instrument-annotation .annotation-form {
+  margin-top: .75rem;
+  display: grid;
+  gap: .65rem;
+}
+.instrument-annotation label { display: grid; gap: .24rem; font-size: .9rem; }
+.instrument-annotation input,
+.instrument-annotation textarea,
+.instrument-annotation select {
+  width: 100%;
+  background: #201b15;
+  color: inherit;
+  border: 1px solid #a18b6470;
+  border-radius: 4px;
+  padding: .5rem .6rem;
+  font: inherit;
+}
+.instrument-annotation textarea { resize: vertical; }
+.instrument-annotation .annotation-actions,
+.instrument-annotation .annotation-records > div { display: flex; align-items: center; gap: .75rem; }
+.instrument-annotation .annotation-records > div { justify-content: space-between; }
+.instrument-annotation .annotation-actions output { font-size: .85rem; color: #e0c48f; }
+.instrument-annotation .annotation-records { margin-top: 1.15rem; padding-top: .8rem; border-top: 1px solid #a18b6470; }
+.instrument-annotation .annotation-records ul { margin: .5rem 0 0; padding: 0; list-style: none; }
+.instrument-annotation .annotation-records li { border-top: 1px solid #a18b6440; padding: .5rem 0; overflow-wrap: anywhere; }
+.instrument-annotation .annotation-records small { color: #c0b29b; }
+.instrument-annotation button:disabled { opacity: .55; cursor: default; }
+.instrument-annotation :focus-visible, .instrument-annotation-trigger:focus-visible { outline: 2px solid #ecc589; outline-offset: 3px; }
+html:has(.instrument-annotation[open]) { overflow: hidden; }
+@media (max-width: 670px) {
+  .instrument-annotation .annotation-body { grid-template-columns: 1fr; }
+  .instrument-annotation figure img { height: min(33vh, 250px); }
+}

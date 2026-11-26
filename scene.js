@@ -22,12 +22,62 @@ bow.addEventListener('pointerdown',e=>{if(phase!=='giving')return;down={x:e.clie
 bow.addEventListener('pointermove',e=>{if(!down)return;if(Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)dragged=true;if(dragged){const r=field.getBoundingClientRect();bow.style.left=(e.clientX-r.left)+'px';bow.style.top=(e.clientY-r.top)+'px';bow.style.transform='translate(-50%,-50%) rotate(-8deg)';followHand(e);spark(e.clientX,e.clientY,4);}});
 bow.addEventListener('pointerup',e=>{if(!down)return;down=null;const r=target.getBoundingClientRect();if(dragged&&Math.hypot(e.clientX-(r.x+r.width/2),e.clientY-(r.y+r.height/2))<Math.max(90,r.width))give();else{resetBow();status.textContent='已拿起琴弓，请点击琴师手边的光圈。';}});
 bow.addEventListener('pointercancel',()=>{down=null;resetBow();});bow.addEventListener('click',()=>{if(phase==='giving'){selectedBow=true;bow.setAttribute('aria-pressed','true');status.textContent='已拿起琴弓。现在点击“递给琴师”。';}});
-const topics={form:{number:'01 / FORM',title:'观其形',description:'从马首到琴箱，从两弦到纹样。近看一把琴的结构，也看见它的地域差异。',links:[['三维结构观察','model'],['马头琴器型档案','browse.html?topic=instrument-types'],['装饰纹样','chapters/patterns.html']]},craft:{number:'02 / CRAFT',title:'识其艺',description:'沿木料、工具与制作步骤，理解一把琴如何在匠人手中成形。原站工艺图文在此继续展开。',links:[['制琴工艺实拍','craft-photos.html'],['制作工艺全文','chapters/craftsmanship.html'],['逐步查看工艺','browse.html?topic=craftsmanship'],['演奏与手法','chapters/performance.html']]},sound:{number:'03 / SOUND',title:'听其声',description:'先听见音色，再认识民歌、史诗曲牌、马步调与不同传统之间的联系。',links:[['进入音乐鉴赏','listen'],['原站音乐分类','chapters/music-classification.html'],['演奏资料','chapters/performance.html']]},history:{number:'04 / ORIGINS',title:'寻其源',description:'顺着历史脉络与文化关联，寻找马头琴同草原、叙事和生活之间的关系。',links:[['历史脉络','chapters/history.html'],['文化与故事','chapters/culture.html']]},heritage:{number:'05 / HERITAGE',title:'续其传',description:'从师承关系到当代应用，阅读技艺如何被传递，也看它怎样走进新的生活场景。',links:[['传承与发展','chapters/heritage.html'],['当代应用场景','chapters/application.html'],['终章','chapters/epilogue.html']]}};
+const { groups, chapterUrl } = window.MORIN_NAV;
+const topicDetails = {
+  form: {description: '先看琴的结构与器型，再看琴首与琴箱上的装饰纹样。'},
+  history: {description: '沿历史脉络与民间故事了解马头琴的源流。'},
+  craft: {description: '沿木料、工具与制作步骤，了解马头琴如何成形。'},
+  sound: {description: '试听马头琴音色，查阅音乐类别与演奏资料。', extra: ['进入音乐鉴赏', 'listen']},
+  heritage: {description: '从师承关系与当代应用，了解马头琴如何传承。'}
+};
+const hotspots = $('.hotspots');
+const archiveLinks = $('.archive-index-links');
+
+groups.forEach((group, index) => {
+  const number = String(index + 1).padStart(2, '0');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'hotspot hot-' + group.key;
+  button.dataset.topic = group.key;
+  button.innerHTML = `<i aria-hidden="true"></i><span>${group.title}<small>${group.label} / ${number}</small></span>`;
+  button.onclick = () => showTopic(group, number);
+  hotspots.append(button);
+
+  const archiveLink = document.createElement('a');
+  archiveLink.href = chapterUrl(group.chapters[0][0]);
+  archiveLink.innerHTML = `${group.title} <span aria-hidden="true">↗</span>`;
+  archiveLinks.append(archiveLink);
+});
+
+function showTopic(group, number) {
+  const detail = topicDetails[group.key];
+  $('#preview-number').textContent = number + ' / ' + group.label;
+  $('#preview-title').textContent = group.title;
+  $('#preview-description').textContent = detail.description;
+  const list = $('#preview-links');
+  const links = [...group.chapters.map(([id, name]) => [name, chapterUrl(id)]), ...(group.resources || [])];
+  if (detail.extra) links.unshift(detail.extra);
+  list.replaceChildren();
+  for (const [name, path] of links) {
+    const link = document.createElement(path === 'listen' ? 'button' : 'a');
+    link.textContent = name + ' ↗';
+    if (path === 'listen') {
+      link.type = 'button';
+      link.dataset.listen = '';
+      link.onclick = listen;
+    } else {
+      link.href = path;
+      link.onclick = remember;
+    }
+    list.append(link);
+  }
+  $('#topic-preview').hidden = false;
+  $('#topic-preview .panel-close').focus({preventScroll: true});
+}
 function openRoom(dialog){dialog.showModal();body.classList.remove('cursor-active');$('.bow-cursor')?.classList.remove('active');}
 function openModel(){remember();location.href='chapters/anatomy.html';}
 function listen(){clearTimeout(autoStop);openRoom($('#listening-room'));}
 $('#observe-model').onclick=openModel;
-document.querySelectorAll('[data-topic]').forEach(button=>button.onclick=()=>{const t=topics[button.dataset.topic];$('#preview-number').textContent=t.number;$('#preview-title').textContent=t.title;$('#preview-description').textContent=t.description;const list=$('#preview-links');list.replaceChildren();t.links.forEach(([text,url])=>{const a=document.createElement(url==='listen'||url==='model'?'button':'a');a.textContent=text+' ↗';if(url==='listen'){a.dataset.listen='';a.onclick=listen;}else if(url==='model')a.onclick=openModel;else{a.href=url;a.onclick=remember;}list.append(a);});$('#topic-preview').hidden=false;$('#topic-preview .panel-close').focus({preventScroll:true});});
 $('#topic-preview .panel-close').onclick=()=>{$('#topic-preview').hidden=true;};
 document.querySelectorAll('.room-close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});});
